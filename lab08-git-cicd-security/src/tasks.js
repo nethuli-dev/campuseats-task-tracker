@@ -3,6 +3,7 @@ const tasks = [
   "Design the menu screen",
   "Build the orders API",
   "Add user login",
+  "Write the project README",
 ];
 console.log(`CampusEats has ${tasks.length} open tasks`);
 

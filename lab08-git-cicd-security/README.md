@@ -40,7 +40,7 @@ Jobs 2–3 use a matrix with `working-directory`, so every push proves that the 
 
 ```bash
 node --check lab08-git-cicd-security/src/tasks.js   # syntax check
-node lab08-git-cicd-security/src/tasks.js           # → CampusEats has 3 open tasks
+node lab08-git-cicd-security/src/tasks.js           # → CampusEats has 4 open tasks
 ```
 
 The workflow runs on GitHub after you push (Actions tab).
