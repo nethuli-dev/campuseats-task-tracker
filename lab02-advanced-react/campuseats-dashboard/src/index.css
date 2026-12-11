@@ -1,0 +1,90 @@
+/* ---------- Design tokens: warm food-app palette ---------- */
+:root {
+  --bg: #fff8f0; /* soft cream */
+  --surface: #ffffff;
+  --surface-muted: #f6efe7;
+  --text: #2b2420; /* warm charcoal */
+  --text-muted: #7a6d64;
+  --border: #eadfd3;
+
+  --accent: #e8590c; /* deep orange */
+  --accent-strong: #c2410c;
+  --accent-soft: #ffe8d6;
+  --accent-ring: rgba(232, 89, 12, 0.25);
+  --curry: #f2a900; /* curry yellow */
+
+  --danger: #e03131;
+  --danger-strong: #b42318;
+  --danger-soft: #fdecec;
+  --success: #2f9e44;
+  --success-strong: #1e7a33;
+  --success-soft: #e9f8ec;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(43, 36, 32, 0.06), 0 1px 3px rgba(43, 36, 32, 0.08);
+  --shadow-lg: 0 10px 30px rgba(43, 36, 32, 0.1), 0 2px 6px rgba(43, 36, 32, 0.06);
+
+  font-family:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1714;
+    --surface: #26201c;
+    --surface-muted: #221c18;
+    --text: #f5ede6;
+    --text-muted: #b3a69c;
+    --border: #3a312b;
+    --accent: #ff7a2f;
+    --accent-strong: #ff9a5a;
+    --accent-soft: #3d2618;
+    --accent-ring: rgba(255, 122, 47, 0.3);
+    --danger-strong: #ff8787;
+    --danger-soft: #3b1d1d;
+    --success-strong: #69db7c;
+    --success-soft: #1b3321;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
