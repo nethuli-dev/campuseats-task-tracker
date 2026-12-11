@@ -1,0 +1,22 @@
+# Week 6 lab — everything this folder needs. Python 3.11+ recommended.
+# 100% free / open source. Models come from the Gemini API free tier; the vector
+# database is a folder on your disk.
+
+langchain>=1.0,<2.0
+langchain-google-genai>=4.0,<5.0  # Gemini chat + embeddings via Google AI Studio
+langgraph>=1.0,<2.0               # explicit control flow, state, checkpointing, interrupts
+langgraph-checkpoint-sqlite>=2.0  # durable checkpointing (stretch goal 4)
+langchain-chroma>=0.2             # local vector store — no managed service, no cost
+chromadb>=1.0
+langchain-community>=0.4          # BM25Retriever for the keyword half of hybrid search
+rank-bm25>=0.2
+python-dotenv>=1.0
+
+# The lab notebook runs in Jupyter
+jupyterlab>=4.0
+ipykernel>=6.29
+
+# Part 6 serves the graph (including the human-approval interrupt) over HTTP
+fastapi>=0.115
+uvicorn[standard]>=0.30
+requests>=2.32

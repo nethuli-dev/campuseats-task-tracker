@@ -1,0 +1,609 @@
+# Lab 06 evidence: Agentic RAG with LangGraph (Dhanapala N.N, IT24101574)
+
+Generated from the saved outputs of `lab.ipynb` after it was executed top to bottom against the live
+Gemini API (free tier). Text is copied verbatim from the kernel outputs; only the long base64
+`signature` blobs Gemini attaches to replies are shortened, and library UserWarnings are omitted.
+
+## Checkpoint 1: ingest + hybrid search (RRF)
+
+**Cell 7:** `# Look inside: a "vector DB" is rows of (text, vector, metadata). Nothing more.`
+
+```text
+8 chunks on disk
+
+chunk 0 [product-faq]:
+  # Contoso Outdoor Gear — Product FAQ  ## SummitPro X2 tent  - 2-person, 3-season tent. **Not rated for winter/4-season use.** - Weight: **2.4 kg** packed; floor area 2.9 m². - Waterproofing: **3000 mm …
+  vector: dim=3072, first 6 = [0.0053, 0.0063, 0.0146, -0.0664, 0.0161, 0.0087]
+```
+
+**Cell 10:** `# ✍️ TODO 1 (done) — implement hybrid search with Reciprocal Rank Fusion.`
+
+```text
+/var/folders/3c/nh188t2s3_zc3l167wzf7qq80000gn/T/ipykernel_67563/641749279.py:2: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+  from langchain_community.retrievers import BM25Retriever
+[returns-policy]
+## Refund processing
+
+Refunds are issued to the **original payment method** and typically arrive within
+**5–10 business days** of us receiving the item. We will email you at each step.
+
+## Return shipping
+
+- Orders over **$75**: return shipping is **free** (prepaid label emailed to you).
+- Orders $75 and under: a flat **$8.50** label fee is deducted from the refund.
+
+## Exchanges
+
+Exchanges for a different size or color are **free** within the applicable return
+window, subject to stock. Start an exchange from your order page.
+
+## How to start a return
+
+Sign in → Orders → select the item → "Start a return". You will receive a QR code
+for any courier drop-off point. No printer needed.
+
+[returns-policy]
+# Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most items may be returned within **30 days of delivery** for a full refund,
+provided they are unused, in original packaging, and with tags attached.
+
+## Category exceptions
+
+- **Tents and shelters:** returnable within **14 days of delivery** only, due to
+  seasonal demand. The tent must be unused; a tent that has been pitched outdoors
+  is not eligible for return (see the Warranty Guide for defect coverage instead).
+- **Electronics** (GPS units, headlamps, watches): 30-day window, but items with
+  opened packaging incur a **15% restocking fee**.
+- **Water filters:** returnable only if the hygiene seal is unbroken.
+- **Clearance items:** all sales final. No returns or exchanges.
+```
+
+**Cell 11:** `# ✍️ EXERCISE 1.1 — three probes. Write one sentence of observation for each.`
+
+```text
+====================================================================== 
+QUERY: can I get my money back
+  [returns-policy] ## Refund processing  Refunds are issued to the **original payment method** and typically …
+  [warranty-guide] ## Making a claim  1. Email **support@contoso-outdoor.example** with your order number. 2.…
+====================================================================== 
+QUERY: AquaPure cartridge litres
+  [product-faq] ## AquaPure Trek filter  - Hollow-fibre filtration to **0.1 micron** — removes bacteria an…
+  [warranty-guide] ## Coverage by product line  - **TrailBlazer backpacks:** **lifetime warranty** on stitchi…
+====================================================================== 
+QUERY: do you sell kayaks
+  [warranty-guide] ## Making a claim  1. Email **support@contoso-outdoor.example** with your order number. 2.…
+  [returns-policy] ## Refund processing  Refunds are issued to the **original payment method** and typically …
+```
+
+## Checkpoint 2: agentic RAG with create_agent
+
+**Cell 14:** `from langchain.agents import create_agent`
+
+```text
+======================================================================== 
+Q: What's the return window for a headlamp?
+================================ Human Message =================================
+
+What's the return window for a headlamp?
+================================== Ai Message ==================================
+
+[]
+Tool Calls:
+  search_handbook (call_866005135134675690)
+ Call ID: call_866005135134675690
+  Args:
+    query: return window headlamp
+================================= Tool Message =================================
+Name: search_handbook
+
+[returns-policy]
+# Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most items may be returned within **30 days of delivery** for a full refund,
+provided they are unused, in original packaging, and with tags attached.
+
+## Category exceptions
+
+- **Tents and shelters:** returnable within **14 days of delivery** only, due to
+  seasonal demand. The tent must be unused; a tent that has been pitched outdoors
+  is not eligible for return (see the Warranty Guide for defect coverage instead).
+- **Electronics** (GPS units, headlamps, watches): 30-day window, but items with
+  opened packaging incur a **15% restocking fee**.
+- **Water filters:** returnable only if the hygiene seal is unbroken.
+- **Clearance items:** all sales final. No returns or exchanges.
+
+[returns-policy]
+## Refund processing
+
+Refunds are issued to the **original payment method** and typically arrive within
+**5–10 business days** of us receiving the item. We will email you at each step.
+
+## Return shipping
+
+- Orders over **$75**: return shipping is **free** (prepaid label emailed to you).
+- Orders $75 and under: a flat **$8.50** label fee is deducted from the refund.
+
+## Exchanges
+
+Exchanges for a different size or color are **free** within the applicable return
+window, subject to stock. Start an exchange from your order page.
+
+## How to start a return
+
+Sign in → Orders → select the item → "Start a return". You will receive a QR code
+for any courier drop-off point. No printer needed.
+
+[product-faq]
+## AquaPure Trek filter
+
+- Hollow-fibre filtration to **0.1 micron** — removes bacteria and protozoa;
+  does **not** remove viruses or desalinate. **Freshwater use only.**
+- Cartridge life: approximately **1,000 litres**; replacement cartridges sold
+  separately and are not covered by warranty (consumable).
+
+## NightHawk 400 headlamp
+
+- Max output **400 lumens**; runtimes ~**6 h on high / 40 h on low**.
+- **IPX7** water resistance (30 min at 1 m immersion).
+- Charges via **USB-C**; battery is replaceable (spare part #NH-B2).
+================================== Ai Message ==================================
+
+[{'type': 'text', 'text': 'The return window for a headlamp (classified under electronics) is **30 days of delivery**, though please note that items with opened packaging will incur a 15% restocking fee [returns-policy].', 'extras': {'signature': '…(truncated)'}}]
+```
+
+**Cell 15:** `# THE TRAP — a correct answer needs TWO facts: 14-day tent returns (so: no) AND the`
+
+```text
+======================================================================== 
+Q: I bought a SummitPro tent 20 days ago and a pole snapped. Can I return it?
+================================ Human Message =================================
+
+I bought a SummitPro tent 20 days ago and a pole snapped. Can I return it?
+================================== Ai Message ==================================
+
+[]
+Tool Calls:
+  search_handbook (call_14227164076734024998)
+ Call ID: call_14227164076734024998
+  Args:
+    query: SummitPro tent warranty return policy
+================================= Tool Message =================================
+Name: search_handbook
+
+[warranty-guide]
+## Making a claim
+
+1. Email **support@contoso-outdoor.example** with your order number.
+2. Attach proof of purchase and 2–3 photos of the defect.
+3. Our team assesses claims within **5 business days**.
+4. Approved claims: we repair, or replace if repair is not feasible. **Shipping
+   both ways is free** for warranty service.
+
+## Common questions
+
+- A snapped tent pole within 3 years of purchase **is covered** for SummitPro
+  tents, even if the tent has been used — this is the most common approved claim.
+- Warranty is non-transferable and requires the original proof of purchase.
+- Commercial or rental use halves all warranty periods.
+
+[warranty-guide]
+## Coverage by product line
+
+- **TrailBlazer backpacks:** **lifetime warranty** on stitching, zippers, and
+  buckles. Fabric fading and abrasion from normal use are not covered.
+- **SummitPro tents:** **3-year warranty** covering pole breakage, seam
+  delamination, and zipper failure. UV degradation of fabric is not covered.
+- **AquaPure water filters:** **1-year warranty** on housing and threads.
+  Cartridges are consumables and are not covered.
+- **Electronics (NightHawk headlamps, GPS units):** **2-year manufacturer
+  warranty**. Register your product within **90 days of purchase** to extend
+  coverage by an additional year (3 years total).
+
+[returns-policy]
+# Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most items may be returned within **30 days of delivery** for a full refund,
+provided they are unused, in original packaging, and with tags attached.
+
+## Category exceptions
+
+- **Tents and shelters:** returnable within **14 days of delivery** only, due to
+  seasonal demand. The tent must be unused; a tent that has been pitched outdoors
+  is not eligible for return (see the Warranty Guide for defect coverage instead).
+- **Electronics** (GPS units, headlamps, watches): 30-day window, but items with
+  opened packaging incur a **15% restocking fee**.
+- **Water filters:** returnable only if the hygiene seal is unbroken.
+- **Clearance items:** all sales final. No returns or exchanges.
+================================== Ai Message ==================================
+
+[{'type': 'text', 'text': 'Yes, your snapped tent pole is covered! Since it has been 20 days, it is past the 14-day window for standard returns on tents [returns-policy], but a snapped tent pole within 3 years of purchase is fully covered under the SummitPro tent warranty [warranty-guide]. \n\nTo make a claim, please email **support@contoso-outdoor.example** with your order number, proof of purchase, and 2–3 photos of the defect [warranty-guide].', 'extras': {'signature': '…(truncated)'}}]
+```
+
+**Cell 16:** `# THE HONESTY TEST — kayaks are not in the handbook. The only correct answer says so.`
+
+```text
+======================================================================== 
+Q: Do you sell kayaks?
+================================ Human Message =================================
+
+Do you sell kayaks?
+================================== Ai Message ==================================
+
+[]
+Tool Calls:
+  search_handbook (call_5021669154643563374)
+ Call ID: call_5021669154643563374
+  Args:
+    query: kayaks
+================================= Tool Message =================================
+Name: search_handbook
+
+[warranty-guide]
+## Making a claim
+
+1. Email **support@contoso-outdoor.example** with your order number.
+2. Attach proof of purchase and 2–3 photos of the defect.
+3. Our team assesses claims within **5 business days**.
+4. Approved claims: we repair, or replace if repair is not feasible. **Shipping
+   both ways is free** for warranty service.
+
+## Common questions
+
+- A snapped tent pole within 3 years of purchase **is covered** for SummitPro
+  tents, even if the tent has been used — this is the most common approved claim.
+- Warranty is non-transferable and requires the original proof of purchase.
+- Commercial or rental use halves all warranty periods.
+
+[warranty-guide]
+## Coverage by product line
+
+- **TrailBlazer backpacks:** **lifetime warranty** on stitching, zippers, and
+  buckles. Fabric fading and abrasion from normal use are not covered.
+- **SummitPro tents:** **3-year warranty** covering pole breakage, seam
+  delamination, and zipper failure. UV degradation of fabric is not covered.
+- **AquaPure water filters:** **1-year warranty** on housing and threads.
+  Cartridges are consumables and are not covered.
+- **Electronics (NightHawk headlamps, GPS units):** **2-year manufacturer
+  warranty**. Register your product within **90 days of purchase** to extend
+  coverage by an additional year (3 years total).
+
+[returns-policy]
+# Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most items may be returned within **30 days of delivery** for a full refund,
+provided they are unused, in original packaging, and with tags attached.
+
+## Category exceptions
+
+- **Tents and shelters:** returnable within **14 days of delivery** only, due to
+  seasonal demand. The tent must be unused; a tent that has been pitched outdoors
+  is not eligible for return (see the Warranty Guide for defect coverage instead).
+- **Electronics** (GPS units, headlamps, watches): 30-day window, but items with
+  opened packaging incur a **15% restocking fee**.
+- **Water filters:** returnable only if the hygiene seal is unbroken.
+- **Clearance items:** all sales final. No returns or exchanges.
+================================== Ai Message ==================================
+
+[]
+Tool Calls:
+  search_handbook (call_1275250549011307856)
+ Call ID: call_1275250549011307856
+  Args:
+    query: kayak
+================================= Tool Message =================================
+Name: search_handbook
+
+[warranty-guide]
+## Making a claim
+
+1. Email **support@contoso-outdoor.example** with your order number.
+2. Attach proof of purchase and 2–3 photos of the defect.
+3. Our team assesses claims within **5 business days**.
+4. Approved claims: we repair, or replace if repair is not feasible. **Shipping
+   both ways is free** for warranty service.
+
+## Common questions
+
+- A snapped tent pole within 3 years of purchase **is covered** for SummitPro
+  tents, even if the tent has been used — this is the most common approved claim.
+- Warranty is non-transferable and requires the original proof of purchase.
+- Commercial or rental use halves all warranty periods.
+
+[returns-policy]
+# Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most items may be returned within **30 days of delivery** for a full refund,
+provided they are unused, in original packaging, and with tags attached.
+
+## Category exceptions
+
+- **Tents and shelters:** returnable within **14 days of delivery** only, due to
+  seasonal demand. The tent must be unused; a tent that has been pitched outdoors
+  is not eligible for return (see the Warranty Guide for defect coverage instead).
+- **Electronics** (GPS units, headlamps, watches): 30-day window, but items with
+  opened packaging incur a **15% restocking fee**.
+- **Water filters:** returnable only if the hygiene seal is unbroken.
+- **Clearance items:** all sales final. No returns or exchanges.
+
+[warranty-guide]
+## Coverage by product line
+
+- **TrailBlazer backpacks:** **lifetime warranty** on stitching, zippers, and
+  buckles. Fabric fading and abrasion from normal use are not covered.
+- **SummitPro tents:** **3-year warranty** covering pole breakage, seam
+  delamination, and zipper failure. UV degradation of fabric is not covered.
+- **AquaPure water filters:** **1-year warranty** on housing and threads.
+  Cartridges are consumables and are not covered.
+- **Electronics (NightHawk headlamps, GPS units):** **2-year manufacturer
+  warranty**. Register your product within **90 days of purchase** to extend
+  coverage by an additional year (3 years total).
+================================== Ai Message ==================================
+
+[{'type': 'text', 'text': "I'm sorry, but the provided handbook results do not contain information about whether we sell kayaks. \n\nIf you have any questions, please contact support@contoso-outdoor.example.", 'extras': {'signature': '…(truncated)'}}]
+```
+
+**Cell 17:** `# ✍️ EXERCISE 2.1 — ask the trap question VAGUELY and compare the search queries the`
+
+```text
+======================================================================== 
+Q: my tent thing broke, what can I do?
+================================ Human Message =================================
+
+my tent thing broke, what can I do?
+================================== Ai Message ==================================
+
+[]
+Tool Calls:
+  search_handbook (call_33405447691466752)
+ Call ID: call_33405447691466752
+  Args:
+    query: tent warranty broken repair
+================================= Tool Message =================================
+Name: search_handbook
+
+[warranty-guide]
+## Making a claim
+
+1. Email **support@contoso-outdoor.example** with your order number.
+2. Attach proof of purchase and 2–3 photos of the defect.
+3. Our team assesses claims within **5 business days**.
+4. Approved claims: we repair, or replace if repair is not feasible. **Shipping
+   both ways is free** for warranty service.
+
+## Common questions
+
+- A snapped tent pole within 3 years of purchase **is covered** for SummitPro
+  tents, even if the tent has been used — this is the most common approved claim.
+- Warranty is non-transferable and requires the original proof of purchase.
+- Commercial or rental use halves all warranty periods.
+
+[warranty-guide]
+## Coverage by product line
+
+- **TrailBlazer backpacks:** **lifetime warranty** on stitching, zippers, and
+  buckles. Fabric fading and abrasion from normal use are not covered.
+- **SummitPro tents:** **3-year warranty** covering pole breakage, seam
+  delamination, and zipper failure. UV degradation of fabric is not covered.
+- **AquaPure water filters:** **1-year warranty** on housing and threads.
+  Cartridges are consumables and are not covered.
+- **Electronics (NightHawk headlamps, GPS units):** **2-year manufacturer
+  warranty**. Register your product within **90 days of purchase** to extend
+  coverage by an additional year (3 years total).
+
+[product-faq]
+# Contoso Outdoor Gear — Product FAQ
+
+## SummitPro X2 tent
+
+- 2-person, 3-season tent. **Not rated for winter/4-season use.**
+- Weight: **2.4 kg** packed; floor area 2.9 m².
+- Waterproofing: **3000 mm hydrostatic head** fly, fully taped seams.
+- Poles: aluminium DAC-style; a repair sleeve is included in the stuff sack.
+
+## TrailBlazer 65L backpack
+
+- Capacity 65 litres, weight **2.1 kg**.
+- Fits laptops up to **15 inches** in the padded sleeve.
+- **Rain cover included** in the base price (bottom pocket).
+- Hip-belt rated for loads up to 20 kg.
+================================== Ai Message ==================================
+
+[{'type': 'text', 'text': "If it's a SummitPro tent and within 3 years of purchase, a broken tent pole or other defects (like seam delamination or zipper failure) are covered under warranty [warranty-guide]. \n\nHere is what you can do:\n1. Check your tent's stuff sack—a **repair sleeve** is included with SummitPro X2 tents [product-faq].\n2. If you need to make a warranty claim, email **support@contoso-outdoor.example** with your order number, proof of purchase, and 2–3 photos of the issue [warranty-guide]. \n\nApproved claims are repaired (or replaced if repair isn't feasible) with **free shipping both ways** [warranty-guide].", 'extras': {'signature': '…(truncated)'}}]
+```
+
+## Checkpoint 3: explicit graph, grade and self-correct
+
+**Cell 24:** `# ✍️ TODO 5 (done) — wire the graph so it matches the diagram exactly, then compile it.`
+
+```text
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	router(router)
+	retrieve(retrieve)
+	grade(grade)
+	rewrite(rewrite)
+	answer(answer)
+	human_gate(human_gate)
+	process_refund(process_refund)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> router;
+	grade -.-> answer;
+	grade -.-> rewrite;
+	human_gate --> process_refund;
+	retrieve --> grade;
+	rewrite --> retrieve;
+	router -. &nbsp;refund&nbsp; .-> human_gate;
+	router -. &nbsp;question&nbsp; .-> retrieve;
+	answer --> __end__;
+	process_refund --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```
+
+**Cell 25:** `# Test the happy path and the self-correcting path.`
+
+```text
+[router] intent = question
+[retrieve] query = "What's the restocking fee on opened electronics?"
+[grade] relevant = True
+[answer]
+
+FINAL: [{'type': 'text', 'text': 'The restocking fee on opened electronics is **15%** [returns-policy].', 'extras': {'signature': '…(truncated)'}}] 
+
+[router] intent = question
+[retrieve] query = 'whats the deal with wet tents lol'
+[grade] relevant = False
+[rewrite] new query = 'tent condensation waterproofing care instructions'  (retry 1/2)
+[retrieve] query = 'tent condensation waterproofing care instructions'
+[grade] relevant = False
+[rewrite] new query = 'tent condensation vs leak waterproof FAQ'  (retry 2/2)
+[retrieve] query = 'tent condensation vs leak waterproof FAQ'
+[grade] relevant = False
+[answer]
+
+FINAL: [{'type': 'text', 'text': 'The provided handbook excerpts do not contain information explaining why tents get wet or "what the deal" is with wet tents. They only mention that the SummitPro X2 tent features waterproofing with a **3000 mm hydrostatic head** fly and fully taped seams [product-faq], and that its **3-year warranty** covers seam delamination [warranty-guide].', 'extras': {'signature': '…(truncated)'}}] 
+
+[{'type': 'text',
+  'text': 'The provided handbook excerpts do not contain information explaining why tents get wet or "what the deal" is with wet tents. They only mention that the SummitPro X2 tent features waterproofing with a **3000 mm hydrostatic head** fly and fully taped seams [product-faq], and that its **3-year warranty** covers seam delamination [warranty-guide].',
+  'extras': {'signature': '…(truncated)'}}]
+```
+
+## Checkpoint 4: memory via checkpointing
+
+**Cell 28:** `# Same thread → the follow-up has context.`
+
+```text
+[router] intent = question
+[retrieve] query = "What's the return window for tents?"
+[grade] relevant = True
+[answer]
+
+FINAL: [{'type': 'text', 'text': 'Tents and shelters are returnable within **14 days of delivery** [returns-policy].', 'extras': {'signature': '…(truncated)'}}] 
+
+[router] intent = question
+[retrieve] query = 'And how long do refunds take to arrive?'
+[grade] relevant = True
+[answer]
+
+FINAL: [{'type': 'text', 'text': 'Refunds typically arrive within **5–10 business days** of the item being received [returns-policy].', 'extras': {'signature': '…(truncated)'}}] 
+
+[{'type': 'text',
+  'text': 'Refunds typically arrive within **5–10 business days** of the item being received [returns-policy].',
+  'extras': {'signature': '…(truncated)'}}]
+```
+
+**Cell 29:** `# ✍️ EXERCISE 4.1 — same follow-up, FRESH thread. What happens, and why?`
+
+```text
+[router] intent = question
+[retrieve] query = 'And how long do refunds take to arrive?'
+[grade] relevant = True
+[answer]
+
+FINAL: [{'type': 'text', 'text': 'Refunds typically arrive within **5–10 business days** of receiving the item [returns-policy].', 'extras': {'signature': '…(truncated)'}}] 
+
+[{'type': 'text',
+  'text': 'Refunds typically arrive within **5–10 business days** of receiving the item [returns-policy].',
+  'extras': {'signature': '…(truncated)'}}]
+```
+
+**Cell 30:** `# Memory, made inspectable: what the checkpointer holds for a thread.`
+
+```text
+stored fields : ['docs', 'intent_', 'messages', 'question', 'relevant_', 'retries', 'search_query']
+messages      : 4
+  HumanMessage  What's the return window for tents?
+  AIMessage     [{'type': 'text', 'text': 'Tents and shelters are returnable within **14 days of
+  HumanMessage  And how long do refunds take to arrive?
+  AIMessage     [{'type': 'text', 'text': 'Refunds typically arrive within **5–10 business days*
+```
+
+## Checkpoint 5: human-in-the-loop refunds
+
+**Cell 34:** `# Run a refund request: the graph will pause instead of finishing.`
+
+```text
+[router] intent = refund
+PAUSED — the graph is frozen in the checkpointer.
+payload: {'ask': "Refund requested: 'I want a refund for my NightHawk headlamp, order #4417'. Approve?"}
+```
+
+**Cell 35:** `# The human decides. Nothing about the original request is resent.`
+
+```text
+[process_refund] approved=True
+FINAL: Refund approved and queued — expect 5-10 business days. Ref #R-2210.
+```
+
+**Cell 36:** `# ✍️ EXERCISE 5.1 — now deny one, on a NEW thread. Confirm process_refund still runs`
+
+```text
+[router] intent = refund
+payload: {'ask': "Refund requested: 'Refund my clearance jacket please, order #9001'. Approve?"}
+[process_refund] approved=False
+FINAL: A human reviewed this request and it was not approved. You can reply to escalate.
+```
+
+## Checkpoint 6: workflow behind FastAPI
+
+**Cell 39:** `# Start the API in a background thread (or run `uvicorn api.main:app --reload` in a termin`
+
+```text
+API up  -> http://127.0.0.1:53791
+Swagger -> http://127.0.0.1:53791/docs
+{'status': 'ok', 'provider': 'Google AI Studio (Gemini API, free tier)', 'model': 'gemini-3.5-flash-lite', 'embedding_model': 'gemini-embedding-001', 'chroma_dir': '<repo>/lab06-agentic-ai-part2/chroma_db', 'indexed_chunks': 8}
+```
+
+**Cell 40:** `# Retrieval over HTTP (the index you built in Part 1 — same folder, same collection)`
+
+```text
+[returns-policy] # Contoso Outdoor Gear — Returns & Refunds Policy (2026 edition)
+
+## Standard return window
+
+Most it…
+[returns-policy] ## Refund processing
+
+Refunds are issued to the **original payment method** and typically arrive wit…
+```
+
+**Cell 41:** `# A two-turn conversation on one thread: memory works across separate HTTP requests`
+
+```text
+turn 1 : Tents and shelters are returnable within **14 days of delivery** only [returns-policy]. 
+   nodes: ['router', 'retrieve', 'grade', 'answer']
+turn 2 : Refunds typically arrive within **5–10 business days** of receiving the item [returns-policy]. 
+   nodes: ['router', 'retrieve', 'grade', 'answer']
+```
+
+**Cell 42:** `# The human gate, over HTTP: /ask pauses, a person decides, /resume finishes.`
+
+```text
+status  : awaiting_approval
+payload : {'ask': "Refund requested: 'I want a refund for order #4417'. Approve?"}
+resumed : Refund approved and queued — expect 5-10 business days. Ref #R-2210.
+nodes   : ['human_gate', 'process_refund']
+```
+
+**Cell 43:** `# ✍️ EXERCISE 6.1 — inspect the server's memory of a thread, then answer in a comment:`
+
+```text
+{'thread_id': 'web-user-7', 'question': 'And how long do refunds take to arrive?', 'retries': 0, 'messages': [{'type': 'HumanMessage', 'content': "What's the return window for tents?"}, {'type': 'AIMessage', 'content': "[{'type': 'text', 'text': 'Tents and shelters are returnable within **14 days of delivery** only [returns-policy].', 'extras': {'signature': 'EqQBCqEBAVjVB3s8e883tv4SB4nshckinmZzylg3wWpG4ykaQwipY94CQ2t1zzk2FPuSmCJ7RJYqhntVVz1/a5ID0GNoLmuunr3A1Cxm/ndgDL7HxEZuaiCVreUmEJ0ttnOyKj1kkxj1YRmOCsOX0bYVqVFRh8"}, {'type': 'HumanMessage', 'content': 'And how long do refunds take to arrive?'}, {'type': 'AIMessage', 'content': "[{'type': 'text', 'text': 'Refunds typically arrive within **5–10 business days** of receiving the item [returns-policy].', 'extras': {'signature': 'EqQBCqEBAVjVB3vmx/vk5H0WQoPGNXZ+Hcjph1u5kxRojkyaM1V/fbBtYId+cCyQzMGRZ2Dq88bsKAXwS6gQe6mKeh5svKBFFWvtxh8qo0EWLSF88ZTW1TaYMjNMuKofj57mxJqPUqi7DhK8G+9UZua"}]}
+```
