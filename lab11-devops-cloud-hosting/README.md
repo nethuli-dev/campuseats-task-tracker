@@ -104,6 +104,7 @@ Follow this order: **Neon → Render → Vercel → set `VITE_API_URL` → redep
 | `GET https://<render-url>/api/menu` returns 200 + JSON | TODO (student) |
 | Latest deploys green on Vercel and Render (note build time + commit) | TODO (student) |
 | One meaningful log line from Vercel build logs and from Render runtime logs (e.g. `Now listening on: http://0.0.0.0:8080`) | TODO (student) |
+| Neon database created; `InitialCreate` migration applied to it (`MenuItems`, `Users` tables) | ✅ done (Neon console screenshot in `Lab11_Report.pdf`) |
 | Local rehearsal of the same flow: production build with `VITE_API_URL`, API + PostgreSQL, Docker image | see [Verification](#verification-run-locally) |
 
 Troubleshooting map (from the sheet), mapped to this code:
@@ -161,7 +162,7 @@ TODO (student): rewrite in your own words once you have deployed, and mention wh
 - [ ] TODO (student): live frontend URL + Vercel deployment dashboard + green build status
 - [ ] TODO (student): Vercel env-var settings (`VITE_API_URL`, value hidden)
 - [ ] TODO (student): live backend URL + Render dashboard + green deploy + env-var tab (values hidden)
-- [ ] TODO (student): Neon dashboard (database), connection details hidden
+- [x] Neon dashboard (database), connection details hidden
 - [ ] TODO (student): `/api/menu` response in the browser or Postman (status 200)
 - [ ] TODO (student): the live site showing API data
 - [ ] TODO (student): a logs page (Vercel build logs and/or Render runtime logs)
