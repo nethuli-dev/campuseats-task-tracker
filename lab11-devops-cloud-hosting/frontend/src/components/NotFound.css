@@ -1,0 +1,28 @@
+.not-found {
+  max-width: 32rem;
+  margin: 3rem auto;
+  text-align: center;
+}
+.not-found__code {
+  margin: 0;
+  font-size: clamp(4.5rem, 18vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--accent), var(--curry));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.not-found h1 {
+  margin: 0.5rem 0;
+  font-size: 1.5rem;
+}
+.not-found__text {
+  color: var(--text-muted);
+}
+.not-found__link {
+  display: inline-block;
+  margin-top: 1rem;
+  font-weight: 600;
+}

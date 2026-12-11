@@ -1,0 +1,137 @@
+/* Shared styles for the menu feature's pages. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+}
+.page-head__sub {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+}
+
+.narrow {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+.back-link {
+  display: inline-block;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+/* Alerts: error + success banners */
+.alert {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  margin-bottom: 1rem;
+}
+.alert p {
+  margin: 0.35rem 0 0;
+}
+.alert--error {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger-strong);
+}
+.alert--success {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success-strong);
+}
+
+/* Dish detail */
+.detail h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+}
+.detail__meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.detail__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.detail__price {
+  margin: 1.25rem 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+.status {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.status--ok {
+  color: var(--success-strong);
+}
+.status--off {
+  color: var(--danger-strong);
+}
+
+/* Order form */
+.form h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.form__sub {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--text-muted);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+}
+.field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.field input {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+.field--error input {
+  border-color: var(--danger);
+}
+.field--error input:focus {
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+.field__error {
+  color: var(--danger-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.form__submit {
+  width: 100%;
+  margin-top: 0.5rem;
+}
