@@ -1,0 +1,34 @@
+@CampusEats.Api_HostAddress = http://localhost:5212
+
+GET {{CampusEats.Api_HostAddress}}/api/menu
+Accept: application/json
+
+###
+
+GET {{CampusEats.Api_HostAddress}}/api/menu/99
+
+###
+
+POST {{CampusEats.Api_HostAddress}}/api/menu
+Content-Type: application/json
+
+{ "name": "Iced Milo", "price": 300, "category": "Drinks" }
+
+###
+
+PUT {{CampusEats.Api_HostAddress}}/api/menu/4
+Content-Type: application/json
+
+{ "name": "Iced Milo (Large)", "price": 400, "category": "Drinks" }
+
+###
+
+DELETE {{CampusEats.Api_HostAddress}}/api/menu/4
+
+###
+
+# Validation test → 400 Bad Request
+POST {{CampusEats.Api_HostAddress}}/api/menu
+Content-Type: application/json
+
+{ "name": "", "price": 300, "category": "Drinks" }
