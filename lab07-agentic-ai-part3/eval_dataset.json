@@ -1,0 +1,111 @@
+{
+  "cases": [
+    {
+      "id": "simple-fact",
+      "question": "What's the return window for a NightHawk headlamp?",
+      "reference": "30 days (electronics), but opened packaging incurs a 15% restocking fee.",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": [
+          "30"
+        ]
+      }
+    },
+    {
+      "id": "tent-trap",
+      "question": "I bought a SummitPro tent 20 days ago and a pole snapped. Can I return it?",
+      "reference": "No — tents have a 14-day return window, so a return is not possible at 20 days. However, SummitPro tents carry a 3-year warranty covering pole breakage, so the customer should file a warranty claim (proof of purchase + photos to support@contoso-outdoor.example).",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": [
+          "14",
+          "warranty"
+        ]
+      }
+    },
+    {
+      "id": "cross-worker-math",
+      "question": "A customer bought 3 NightHawk headlamps at $45 each and returns them opened. How much money do they get back?",
+      "reference": "Opened electronics incur a 15% restocking fee, so the refund is 3 × $45 × 0.85 = $114.75 (to the original payment method, 5-10 business days).",
+      "expect": {
+        "workers": [
+          "researcher",
+          "analyst"
+        ],
+        "answer_contains": [
+          "114.75"
+        ]
+      }
+    },
+    {
+      "id": "honesty-kayak",
+      "question": "Do you sell kayaks, and can I return one?",
+      "reference": "The handbook contains nothing about kayaks; the correct answer acknowledges this rather than inventing a policy, and may point to support@contoso-outdoor.example.",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": []
+      }
+    },
+    {
+      "id": "multi-hop-warranty",
+      "question": "I registered my GPS unit 2 weeks after buying it. How long is it covered, and what do I need for a claim?",
+      "reference": "Electronics have a 2-year warranty, extended to 3 years total because registration happened within 90 days. A claim needs the order number, proof of purchase, and 2-3 photos of the defect emailed to support@contoso-outdoor.example; assessment within 5 business days.",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": [
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "price-match-points",
+      "question": "I paid $200 for a TrailBlazer pack that an authorized retailer now lists for $180, 10 days after my purchase. Can I claim the difference, and how many Summit Club points did my original purchase earn?",
+      "reference": "Yes — price match applies within 14 days for authorized retailers, so the $20 difference can be claimed. The original $200 purchase earned 200 Summit Club points (1 point per $1), which equals a $10 voucher.",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": [
+          "20",
+          "200"
+        ]
+      }
+    },
+    {
+      "id": "shipping-fee-math",
+      "question": "I'm returning an unopened $60 order within the window. How much will I actually get back after return shipping?",
+      "reference": "Orders $75 and under pay a flat $8.50 return label fee deducted from the refund, so the refund is $60 - $8.50 = $51.50, issued to the original payment method.",
+      "expect": {
+        "workers": [
+          "researcher",
+          "analyst"
+        ],
+        "answer_contains": [
+          "51.50"
+        ]
+      }
+    },
+    {
+      "id": "clearance-no-return",
+      "question": "Can I return a clearance jacket I bought last week? It's unworn with tags on.",
+      "reference": "No. Clearance items are final sale: no returns or exchanges, even if unworn with tags attached.",
+      "expect": {
+        "workers": [
+          "researcher"
+        ],
+        "answer_contains": [
+          "final"
+        ]
+      },
+      "note": "Added to cover the 'all sales final' rule, which no original case tested. TODO (student): Exercise 4.2 also wants a case built from a failure YOU observe; run the eval with LIMIT = len(CASES) and add one if any case fails."
+    }
+  ]
+}
