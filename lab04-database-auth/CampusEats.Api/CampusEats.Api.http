@@ -1,0 +1,29 @@
+@CampusEats.Api_HostAddress = http://localhost:5212
+# Paste a token from the login response here (no "Bearer " prefix)
+@token = PASTE_TOKEN_HERE
+
+GET {{CampusEats.Api_HostAddress}}/api/menu
+Accept: application/json
+
+###
+
+POST {{CampusEats.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Admin User", "email": "you@x.com", "password": "Passw0rd!" }
+
+###
+
+POST {{CampusEats.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "you@x.com", "password": "Passw0rd!" }
+
+###
+
+# 401 without a token, 403 with a Customer token, 201 with an Admin token
+POST {{CampusEats.Api_HostAddress}}/api/menu
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "Iced Milo", "price": 300, "category": "Drinks" }
